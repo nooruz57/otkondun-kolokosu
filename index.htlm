@@ -1,0 +1,445 @@
+
+
+<!DOCTYPE html>
+
+<html lang="ky">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Өткөндүн көлөкөсү</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#10131b;color:#eee;font-family:Arial,sans-serif}
+
+header{text-align:center;background:#202838;padding:22px;border-bottom:2px solid #b18a52}
+
+h1{color:#e5bd80}
+
+main{max-width:700px;margin:auto;padding:15px}
+
+.panel{background:#202735;border:1px solid #475064;border-radius:12px;padding:17px;margin:15px 0}
+
+button{width:100%;padding:14px;margin:6px 0;border:0;border-radius:8px;background:#a47b49;color:white;font-size:16px}
+
+button:active{background:#76532f}
+
+#story{line-height:1.7;white-space:pre-line}
+
+.small{color:#b7becb}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>Өткөндүн көлөкөсү</h1>
+
+<p class="small">Сырдуу детективдик окуя</p>
+
+</header>
+
+<main>
+
+<div class="panel">
+
+<h3>Тергөөчүнүн күндөлүгү</h3>
+
+<p>Табылган далилдер: <span id="count">0</span></p>
+
+<p id="status">Тергөө башталды...</p>
+
+</div>
+
+<div class="panel">
+
+<h3 id="title">Эски особняк</h3>
+
+<p id="story">Арсен мырза дайынсыз жоголду. Сен тергөө жүргүзүүгө чакырылдың.
+
+Үйдө үч адам болгон:
+
+Айжан — үй кызматчысы.
+
+Тимур — Арсендин досу.
+
+Марк — бизнес өнөктөшү.
+
+Ким чындыкты жашырып жатат?</p>
+
+<div id="choices">
+
+<button onclick="start()">Тергөө баштоо</button>
+
+</div>
+
+</div>
+
+<div class="panel">
+
+<h3>📁 Далилдер</h3>
+
+<div id="evidence">Азырынча далил жок.</div>
+
+</div>
+
+<div class="panel">
+
+<button onclick="saveGame()">💾 Оюнду сактоо</button>
+
+<button onclick="loadGame()">📂 Оюнду жүктөө</button>
+
+<button onclick="restart()">🔄 Кайра баштоо</button>
+
+</div>
+
+</main>
+
+<script>
+
+let evidence=[];
+
+let keyFound=false;
+
+let interviewed=[];
+
+function show(title,story,buttons){
+
+ document.getElementById("title").innerText=title;
+
+ document.getElementById("story").innerText=story;
+
+ let area=document.getElementById("choices");
+
+ area.innerHTML="";
+
+ buttons.forEach(b=>{
+
+  let btn=document.createElement("button");
+
+  btn.innerText=b.text;
+
+  btn.onclick=b.action;
+
+  area.appendChild(btn);
+
+ });
+
+ update();
+
+}
+
+function addEvidence(name){
+
+ if(!evidence.includes(name)) evidence.push(name);
+
+ update();
+
+}
+
+function update(){
+
+ document.getElementById("count").innerText=evidence.length;
+
+ document.getElementById("evidence").innerHTML=
+
+ evidence.length?evidence.map(x=>"🔎 "+x).join("<br>"):"Азырынча далил жок.";
+
+ document.getElementById("status").innerText=
+
+ evidence.length>=6?"Маанилүү далилдер чогулду!":"Тергөө уланууда...";
+
+}
+
+function start(){
+
+ show("Особняктын залы",
+
+ "Сен чоң залга кирдиң. Үстөлдө кат жатат. Терезенин жанында ылайдын изи бар. Китеп текчеси да шектүү көрүнөт.",
+
+ [
+
+ {text:"Катты окуу",action:letter},
+
+ {text:"Терезени текшерүү",action:windowClue},
+
+ {text:"Бакчаны кароо",action:garden},
+
+ {text:"Шектүүлөр менен сүйлөшүү",action:suspects},
+
+ {text:"Китеп текчесин текшерүү",action:secret},
+
+ {text:"Жашыруун бөлмө",action:keyRoom},
+
+ {text:"Сейфти ачуу",action:safe},
+
+ {text:"Акыркы чечим",action:finalChoice}
+
+ ]);
+
+}
+
+function letter(){
+
+ addEvidence("Арсендин жашыруун каты");
+
+ show("Жашыруун кат",
+
+ "Катта: «Чындыкты билген адам бүгүн түнү келет. Мен ага ишенбейм...» деп жазылыптыр.",
+
+ [{text:"Залга кайтуу",action:start}]);
+
+}
+
+function windowClue(){
+
+ addEvidence("Терезенин жанындагы ылай издери");
+
+ show("Терезе",
+
+ "Издер бакча тарапка кеткен. Кимдир бирөө түн ичинде сырттан кирген болушу мүмкүн.",
+
+ [{text:"Залга кайтуу",action:start}]);
+
+}
+
+function garden(){
+
+ addEvidence("Бакчадан табылган кездеменин бөлүгү");
+
+ show("Бакча",
+
+ "Кара кездеменин бөлүгүн таптың. Ал кимдир бирөөнүн кийиминен үзүлүп калгандай.",
+
+ [{text:"Залга кайтуу",action:start}]);
+
+}
+
+function suspects(){
+
+ show("Шектүүлөр",
+
+ "Кимди суракка алгың келет?",
+
+ [
+
+ {text:"Айжанды суракка алуу",action:()=>{
+
+ addEvidence("Айжандын көрсөтмөсү");
+
+ interviewed.push("Айжан");
+
+ show("Айжан",
+
+ "Айжан: «Мен ашканада болчумун. Коридордон бирөөнүн кадамын уктум» дейт.",
+
+ [{text:"Башка шектүүлөр",action:suspects},{text:"Залга кайтуу",action:start}]);
+
+ }},
+
+ {text:"Тимурду суракка алуу",action:()=>{
+
+ addEvidence("Тимурдун эски сүрөтү");
+
+ interviewed.push("Тимур");
+
+ show("Тимур",
+
+ "Тимур: «Арсен менен көптөн бери таанышмын. Акыркы убакта ал мага ишенбей калган» дейт.",
+
+ [{text:"Башка шектүүлөр",action:suspects},{text:"Залга кайтуу",action:start}]);
+
+ }},
+
+ {text:"Марктын сурагы",action:()=>{
+
+ addEvidence("Марктын карама-каршы көрсөтмөсү");
+
+ interviewed.push("Марк");
+
+ show("Марк",
+
+ "Марк: «Мен ал күнү үйдөн эрте кеткем», — дейт. Бирок анын сөзү күмөндүү.",
+
+ [{text:"Башка шектүүлөр",action:suspects},{text:"Залга кайтуу",action:start}]);
+
+ }},
+
+ {text:"Залга кайтуу",action:start}
+
+ ]);
+
+}
+
+function secret(){
+
+ if(keyFound){
+
+ show("Китеп текчеси","Бул жерден ачкычты мурун эле тапкансың.",
+
+ [{text:"Залга кайтуу",action:start}]);
+
+ return;
+
+ }
+
+ keyFound=true;
+
+ addEvidence("Китеп текчесинин артындагы жашыруун ачкыч");
+
+ show("Жашыруун ачкыч",
+
+ "Китеп текчесинин артынан кичинекей ачкыч таптың. Ал жашыруун бөлмөгө жана сейфке туура келет.",
+
+ [{text:"Жашыруун бөлмөгө өтүү",action:keyRoom},{text:"Сейфти ачуу",action:safe},{text:"Залга кайтуу",action:start}]);
+
+}
+
+function keyRoom(){
+
+ if(!keyFound){
+
+ show("Кулпуланган бөлмө","Эшикти ачуу үчүн ачкыч керек.",
+
+ [{text:"Залга кайтуу",action:start}]);
+
+ return;
+
+ }
+
+ addEvidence("Арсендин күндөлүгү");
+
+ show("Жашыруун бөлмө",
+
+ "Күндөлүктө Арсен Марк менен болгон талаш жөнүндө жазган. Марк маанилүү документти талап кылган экен.",
+
+ [{text:"Залга кайтуу",action:start},{text:"Акыркы чечим",action:finalChoice}]);
+
+}
+
+function safe(){
+
+ if(!keyFound){
+
+ show("Кулпуланган сейф","Сейфти ачуу үчүн ачкыч керек.",
+
+ [{text:"Залга кайтуу",action:start}]);
+
+ return;
+
+ }
+
+ addEvidence("Сейфтеги жашыруун келишим");
+
+ show("Сейф",
+
+ "Сейфтен келишим табылды. Анда Марктын Арсендин мүлкүн өзүнө өткөрүп алууга аракет кылганы жазылган.",
+
+ [{text:"Залга кайтуу",action:start},{text:"Акыркы чечим",action:finalChoice}]);
+
+}
+
+function finalChoice(){
+
+ if(evidence.length<6){
+
+ show("Далил жетишсиз",
+
+ "Күнөөлүүнү аныктоо үчүн кеминде 6 далил чогулт. Тергөөңдү улант.",
+
+ [{text:"Залга кайтуу",action:start}]);
+
+ return;
+
+ }
+
+ show("Акыркы чечим",
+
+ "Бардык далилдерди карап чыктың. Ким күнөөлүү?",
+
+ [
+
+ {text:"Айжан күнөөлүү",action:()=>ending("Айжан")},
+
+ {text:"Тимур күнөөлүү",action:()=>ending("Тимур")},
+
+ {text:"Марк күнөөлүү",action:()=>ending("Марк")}
+
+ ]);
+
+}
+
+function ending(name){
+
+ if(name==="Марк"){
+
+ show("🏆 Иш ачылды!",
+
+ "Туура таптың! Марк документтерди жашырып, Арсенди коркуткан. Сен ишти ийгиликтүү чечтиң!",
+
+ [{text:"Жаңы оюн",action:restart}]);
+
+ }else{
+
+ show("❌ Туура эмес чечим",
+
+ name+" күнөөлүү эмес. Чыныгы күнөөлүү — Марк. Далилдерге таянуу керек!",
+
+ [{text:"Кайра аракет кылуу",action:restart}]);
+
+ }
+
+}
+
+function restart(){
+
+ evidence=[];
+
+ keyFound=false;
+
+ interviewed=[];
+
+ start();
+
+}
+
+function saveGame(){
+
+ localStorage.setItem("shadowGame",JSON.stringify({evidence,keyFound}));
+
+ alert("Оюн сакталды!");
+
+}
+
+function loadGame(){
+
+ let data=localStorage.getItem("shadowGame");
+
+ if(!data){alert("Сакталган оюн жок!");return;}
+
+ let d=JSON.parse(data);
+
+ evidence=d.evidence||[];
+
+ keyFound=d.keyFound||false;
+
+ show("Оюн жүктөлдү","Тергөөңдү уланта бер.",
+
+ [{text:"Залга өтүү",action:start},{text:"Жашыруун бөлмө",action:keyRoom},{text:"Сейф",action:safe}]);
+
+}
+
+</script>
+
+</body>
+
+</html>
